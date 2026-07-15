@@ -1,0 +1,149 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}{{ video.title }} - EduShield{% endblock %}
+{% block meta_description %}{{ video.description|truncatewords:20 }}{% endblock %}
+
+{% block extra_head %}
+<!-- Meta for CSRF token used in AJAX -->
+<meta name="csrf-token" content="{{ csrf_token }}">
+{% endblock %}
+
+{% block content %}
+<div class="video-detail-container">
+    <div class="video-layout">
+        
+        <!-- Left: Video Player Workspace -->
+        <div class="video-player-column">
+            <div class="back-link">
+                <a href="{% url 'dashboard' %}" id="btn-back-dashboard">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+            
+            <!-- Video Wrapper with security elements -->
+            <div class="video-player-wrapper" id="video-security-wrapper">
+                <video id="main-video-player" 
+                       src="{{ video.video_file.url }}" 
+                       poster="{% if video.thumbnail %}{{ video.thumbnail.url }}{% endif %}" 
+                       controls 
+                       controlsList="nodownload noremoteplayback" 
+                       disablePictureInPicture
+                       playsinline>
+                    Your browser does not support the video tag.
+                </video>
+                
+                <!-- Floating Watermark (Moves via JS) -->
+                <div class="video-watermark" id="video-watermark" data-username="{{ user.username }}" data-ip="{{ client_ip }}">
+                    <span>{{ user.username }} | {{ client_ip }} | SECURITY PROTECTED</span>
+                </div>
+                
+                <!-- Security Blur Overlay (Triggers on Focus Loss / Snipping) -->
+                <div class="security-blur-overlay" id="security-overlay" style="display: none;">
+                    <div class="security-overlay-content">
+                        <i class="fa-solid fa-shield-halved security-icon-glow"></i>
+                        <h3>Content Protected</h3>
+                        <p>Playback is paused because window focus was lost.</p>
+                        <button class="resume-play-btn" id="btn-resume-focus">
+                            <i class="fa-solid fa-play"></i> Click to Resume
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="video-info-box">
+                <h1 class="video-title">{{ video.title }}</h1>
+                <p class="video-description">{{ video.description }}</p>
+            </div>
+        </div>
+        
+        <!-- Right: Bookmarks Sidebar -->
+        <div class="video-sidebar-column">
+            
+            <!-- Watch Progress Card -->
+            <div class="sidebar-card progress-card">
+                <h3><i class="fa-solid fa-chart-line"></i> Watch Progress</h3>
+                <div class="sidebar-card-body">
+                    <div class="progress-bar-wrapper">
+                        <div class="progress-bar-fill" id="sidebar-progress-bar" style="width: {{ progress.progress_percentage }}%;"></div>
+                    </div>
+                    <div class="progress-details">
+                        <span id="progress-percentage-label">{{ progress.progress_percentage }}% Watched</span>
+                        <span id="progress-status-badge" class="progress-badge {% if progress.is_completed %}completed{% else %}in-progress{% endif %}">
+                            {% if progress.is_completed %}Completed{% else %}In Progress{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bookmarks Card -->
+            <div class="sidebar-card bookmarks-card">
+                <div class="bookmarks-header">
+                    <h3><i class="fa-solid fa-bookmark"></i> Video Bookmarks</h3>
+                    <span class="bookmark-count" id="bookmark-count-badge">{{ bookmarks|length }}</span>
+                </div>
+                
+                <div class="sidebar-card-body">
+                    <!-- Bookmark Trigger Form -->
+                    <div class="add-bookmark-section">
+                        <button class="add-bookmark-btn" id="btn-add-bookmark-trigger">
+                            <i class="fa-solid fa-circle-plus"></i> Bookmark Current Time (<span id="btn-current-time">00:00</span>)
+                        </button>
+                        
+                        <div class="bookmark-form-box" id="bookmark-form-box" style="display: none;">
+                            <div class="form-group-inline">
+                                <input type="text" id="bookmark-name-input" placeholder="Bookmark name (optional)" max_length="100" class="form-control-inline">
+                                <span class="time-tag-input" id="bookmark-timestamp-label">00:00</span>
+                            </div>
+                            <div class="bookmark-form-actions">
+                                <button class="action-btn cancel-btn" id="btn-bookmark-cancel">Cancel</button>
+                                <button class="action-btn save-btn accent-btn" id="btn-bookmark-save">Save Bookmark</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bookmarks List -->
+                    <ul class="bookmark-list" id="bookmark-list">
+                        {% for bookmark in bookmarks %}
+                            <li class="bookmark-item" data-id="{{ bookmark.id }}" data-timestamp="{{ bookmark.timestamp }}" id="bookmark-item-{{ bookmark.id }}">
+                                <div class="bookmark-click-area" title="Click to jump to {{ bookmark.timestamp_formatted }}">
+                                    <i class="fa-solid fa-play bookmark-play-icon"></i>
+                                    <div class="bookmark-details">
+                                        <span class="bookmark-title">{{ bookmark.name|default:"Unnamed Bookmark" }}</span>
+                                        <span class="bookmark-time">{{ bookmark.timestamp_formatted }}</span>
+                                    </div>
+                                </div>
+                                <button class="bookmark-delete-btn" data-id="{{ bookmark.id }}" title="Delete bookmark">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </li>
+                        {% empty %}
+                            <div class="empty-bookmarks" id="empty-bookmarks-msg">
+                                <i class="fa-regular fa-bookmark"></i>
+                                <p>No bookmarks created yet.</p>
+                                <small>Click "Bookmark Current Time" during playback to save a specific timestamp.</small>
+                            </div>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Pass django backend context variables directly to Javascript -->
+<script>
+    window.portalConfig = {
+        videoId: {{ video.id }},
+        initialTimestamp: {{ progress.timestamp|default:"0.0" }},
+        saveBookmarkUrl: "{% url 'save_bookmark' %}",
+        deleteBookmarkUrl: "{% url 'delete_bookmark' %}",
+        updateProgressUrl: "{% url 'update_progress' %}",
+    };
+</script>
+<script src="{% static 'portal/js/player.js' %}"></script>
+{% endblock %}

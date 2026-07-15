@@ -1,0 +1,52 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Sign Up - EduShield{% endblock %}
+{% block meta_description %}Register for a new EduShield account to start watching learning content with security protection.{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fa-solid fa-user-plus auth-icon"></i>
+            <h2>Create Account</h2>
+            <p>Sign up to start your learning journey</p>
+        </div>
+        
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {% if field.name == 'username' %}
+                            <i class="fa-solid fa-user"></i>
+                        {% else %}
+                            <i class="fa-solid fa-lock"></i>
+                        {% endif %}
+                        {{ field.label }}
+                    </label>
+                    <input type="{{ field.field.widget.input_type }}" 
+                           name="{{ field.html_name }}" 
+                           id="{{ field.id_for_label }}"
+                           placeholder="Enter {{ field.label|lower }}"
+                           class="form-control"
+                           {% if field.field.required %}required{% endif %}>
+                    
+                    {% if field.help_text %}
+                        <small class="form-help">{{ field.help_text|safe }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <button type="submit" class="auth-btn accent-btn" id="btn-signup-submit">
+                <span>Sign Up</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}" id="link-to-login">Log in here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

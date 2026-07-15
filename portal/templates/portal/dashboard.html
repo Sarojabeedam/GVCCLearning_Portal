@@ -1,0 +1,119 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Student Dashboard - EduShield{% endblock %}
+{% block meta_description %}Browse and watch available security-protected video lectures, view your progress, and continue learning.{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <!-- Student Greeting Banner -->
+    <section class="welcome-banner">
+        <div class="welcome-text">
+            <h1>Welcome back, <span class="accent-text">{{ user.username }}</span>!</h1>
+            <p>Ready to level up your knowledge? Explore your lessons below.</p>
+        </div>
+        <div class="welcome-icon">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+    </section>
+
+    <!-- Continue Watching Section -->
+    {% if recently_watched %}
+        <section class="dashboard-section">
+            <h2 class="section-title"><i class="fa-solid fa-clock-rotate-left"></i> Continue Watching</h2>
+            <div class="continue-grid">
+                {% for video in recently_watched %}
+                    <div class="continue-card">
+                        <div class="continue-card-thumb">
+                            {% if video.thumbnail %}
+                                <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}">
+                            {% else %}
+                                <div class="thumb-placeholder">
+                                    <i class="fa-solid fa-video"></i>
+                                </div>
+                            {% endif %}
+                            <div class="continue-duration">{{ video.duration_formatted }}</div>
+                        </div>
+                        <div class="continue-card-info">
+                            <h3>{{ video.title }}</h3>
+                            
+                            <div class="progress-container-dashboard">
+                                <div class="progress-bar-dashboard" style="width: {{ video.user_progress.progress_percentage }}%;"></div>
+                            </div>
+                            <div class="progress-text-dashboard">
+                                <span>{{ video.user_progress.progress_percentage }}% Watched</span>
+                                <span>{{ video.user_progress.timestamp_formatted|default:"00:00" }} / {{ video.duration_formatted }}</span>
+                            </div>
+                            
+                            <a href="{% url 'video_detail' video.id %}" class="resume-btn" id="resume-btn-{{ video.id }}">
+                                <i class="fa-solid fa-play"></i> Resume
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    <!-- All Videos Section -->
+    <section class="dashboard-section">
+        <h2 class="section-title"><i class="fa-solid fa-book-open"></i> All Course Videos</h2>
+        {% if videos %}
+            <div class="video-grid">
+                {% for video in videos %}
+                    <div class="video-card" id="video-card-{{ video.id }}">
+                        <div class="video-card-thumb">
+                            {% if video.thumbnail %}
+                                <img src="{{ video.thumbnail.url }}" alt="{{ video.title }}">
+                            {% else %}
+                                <div class="thumb-placeholder">
+                                    <i class="fa-solid fa-video"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Category Badge or Progress Status Badge -->
+                            <div class="status-badge">
+                                {% if video.user_progress %}
+                                    {% if video.user_progress.is_completed %}
+                                        <span class="badge completed"><i class="fa-solid fa-circle-check"></i> Completed</span>
+                                    {% else %}
+                                        <span class="badge in-progress"><i class="fa-solid fa-circle-play"></i> In Progress ({{ video.user_progress.progress_percentage }}%)</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge new"><i class="fa-solid fa-sparkles"></i> New</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="duration-tag">{{ video.duration_formatted }}</div>
+                        </div>
+                        
+                        <div class="video-card-content">
+                            <h3>{{ video.title }}</h3>
+                            <p>{{ video.description|truncatewords:15 }}</p>
+                            
+                            {% if video.user_progress %}
+                                <div class="progress-container-dashboard">
+                                    <div class="progress-bar-dashboard" style="width: {{ video.user_progress.progress_percentage }}%;"></div>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="video-card-footer">
+                                <a href="{% url 'video_detail' video.id %}" class="watch-btn" id="watch-btn-{{ video.id }}">
+                                    <span>{% if video.user_progress %}Continue{% else %}Start Watching{% endif %}</span>
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-folder-open empty-icon"></i>
+                <h3>No lessons uploaded yet</h3>
+                <p>Please check back later or ask your administrator to upload course videos.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

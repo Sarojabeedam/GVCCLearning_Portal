@@ -1,0 +1,43 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+
+{% block title %}Log In - EduShield{% endblock %}
+{% block meta_description %}Log in to your EduShield account to access your protected learning materials.{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <i class="fa-solid fa-lock-open auth-icon"></i>
+            <h2>Welcome Back</h2>
+            <p>Enter your credentials to access your courses</p>
+        </div>
+        
+        <form method="post" class="auth-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_username">
+                    <i class="fa-solid fa-user"></i> Username
+                </label>
+                <input type="text" name="username" autofocus required id="id_username" placeholder="Enter username" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password">
+                    <i class="fa-solid fa-key"></i> Password
+                </label>
+                <input type="password" name="password" required id="id_password" placeholder="Enter password" class="form-control">
+            </div>
+            
+            <button type="submit" class="auth-btn accent-btn" id="btn-login-submit">
+                <span>Log In</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Don't have an account? <a href="{% url 'signup' %}" id="link-to-signup">Create one now</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
